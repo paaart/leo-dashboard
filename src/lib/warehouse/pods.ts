@@ -119,6 +119,14 @@ export async function uploadPodDocument(podId: string, kind: string, file: File)
   });
 }
 
+export async function deletePodDocument(podId: string, kind: string, path: string) {
+  return fetchJson<{ deleted: boolean }>("/api/warehouse/pods/documents", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ podId, kind, path }),
+  });
+}
+
 export async function getWarehouseOptions(): Promise<{
   companies: Array<{ id: number; name: string; is_active?: boolean }>;
   locations: Array<{ id: number; name: string; is_active?: boolean }>;

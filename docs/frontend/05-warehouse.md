@@ -16,7 +16,7 @@ ledger.
 | Section | Component | Purpose |
 |---|---|---|
 | `add` | `WarehouseAddClient.tsx` | create a pod (client + billing config) and optionally upload the packing list, Ledger Record (LR), and storage contract PDFs |
-| `active` | `WarehouseActivePods.tsx` | active pods with balances + severity bands; each customer-document column shows **Upload PDF** when empty or **View** when present; paginated 50/page (`TablePagination` from FuelTracker) — the count/total-due KPI chips aggregate the **full filtered set**, not the visible page |
+| `active` | `WarehouseActivePods.tsx` | active pods with balances + severity bands; each customer-document column shows **Upload PDF** when empty or **View** when present; the viewer also has an admin-only **Delete document** action; paginated 50/page (`TablePagination` from FuelTracker) — the count/total-due KPI chips aggregate the **full filtered set**, not the visible page |
 | `renewals` | `Ledger/WarehouseRenewals.tsx` | pods due for renewal, renew flow |
 | `payments` | `WarehousePayments.tsx` | payments list, filters, CSV export |
 | `closed` | `WarehouseClosedPods.tsx` | closed pods (paginated search) |

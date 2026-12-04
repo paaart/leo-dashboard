@@ -110,7 +110,9 @@ Warehouse pods can store three private PDF paths: `packing_list_path`,
 `POST /api/warehouse/pods/documents` from either the create-client form or the
 inline **Upload PDF** controls in the active-POD table, and open them through its signed-URL GET.
 Files are stored in the private `warehouse-pod-documents` bucket and limited to
-10 MB each.
+10 MB each. `DELETE /api/warehouse/pods/documents` removes the object and clears
+the matching POD column; it is admin-only and requires the POD ID, document kind,
+and current path.
 
 The reusable storage implementation is `src/lib/documents/upload.ts`. The generic
 `POST /api/documents/upload` endpoint accepts `module`, `bucket`, `entity`,

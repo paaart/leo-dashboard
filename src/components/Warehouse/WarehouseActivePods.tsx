@@ -8,6 +8,7 @@ import {
   listWarehousePods,
   deleteWarehousePod,
   uploadPodDocument,
+  deletePodDocument,
 } from "@/lib/warehouse/pods";
 import { accrueAllWarehousePods } from "@/lib/warehouse/queries";
 import WarehousePodHistoryView from "./Ledger/WarehousePodLedger";
@@ -26,6 +27,7 @@ import {
 
 const POD_PAGE_SIZE = 50;
 type DocumentKind = "packingList" | "ledgerRecord" | "storageContract";
+type OpenDocument = { podId: string; kind: DocumentKind; path: string; label: string };
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("en-IN", {
@@ -60,6 +62,8 @@ export default function WarehouseActivePods() {
   const [summaryReady, setSummaryReady] = useState(false);
   const [summaryRefreshKey, setSummaryRefreshKey] = useState(0);
   const [uploadingDocument, setUploadingDocument] = useState<string | null>(null);
+  const [openDocument, setOpenDocument] = useState<OpenDocument | null>(null);
+  const [deletingDocument, setDeletingDocument] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -155,6 +159,27 @@ export default function WarehouseActivePods() {
       toast.error(getErrorMessage(err) || "Failed to upload document");
     } finally {
       setUploadingDocument(null);
+    }
+  };
+
+  const handleDocumentDelete = async () => {
+    if (!openDocument) return;
+    if (!window.confirm(`Delete the ${openDocument.label} for this POD?`)) return;
+    setDeletingDocument(true);
+    try {
+      await deletePodDocument(openDocument.podId, openDocument.kind, openDocument.path);
+      setRows((prev) => prev.map((row) => {
+        if (row.id !== openDocument.podId) return row;
+        if (openDocument.kind === "packingList") return { ...row, packing_list_path: null };
+        if (openDocument.kind === "ledgerRecord") return { ...row, ledger_record_path: null };
+        return { ...row, storage_contract_path: null };
+      }));
+      setOpenDocument(null);
+      toast.success("Document deleted");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err) || "Failed to delete document");
+    } finally {
+      setDeletingDocument(false);
     }
   };
 
@@ -322,6 +347,7 @@ export default function WarehouseActivePods() {
                         path={r.packing_list_path}
                         uploading={uploadingDocument === `${r.id}:packingList`}
                         onUpload={handleDocumentUpload}
+                        onView={(path) => setOpenDocument({ podId: r.id, kind: "packingList", path, label: "packing list" })}
                       />
                       <DocumentCell
                         podId={r.id}
@@ -329,6 +355,7 @@ export default function WarehouseActivePods() {
                         path={r.ledger_record_path}
                         uploading={uploadingDocument === `${r.id}:ledgerRecord`}
                         onUpload={handleDocumentUpload}
+                        onView={(path) => setOpenDocument({ podId: r.id, kind: "ledgerRecord", path, label: "Ledger Record" })}
                       />
                       <DocumentCell
                         podId={r.id}
@@ -336,6 +363,7 @@ export default function WarehouseActivePods() {
                         path={r.storage_contract_path}
                         uploading={uploadingDocument === `${r.id}:storageContract`}
                         onUpload={handleDocumentUpload}
+                        onView={(path) => setOpenDocument({ podId: r.id, kind: "storageContract", path, label: "storage contract" })}
                       />
 
                       <td className="px-4 py-3 text-right">
@@ -371,6 +399,20 @@ export default function WarehouseActivePods() {
           ) : null}
         </SectionCard>
       </div>
+      {openDocument ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label={`View ${openDocument.label}`}>
+          <div className="flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-edge bg-surface shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-edge px-4 py-3">
+              <h2 className="font-semibold text-fg">{openDocument.label}</h2>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={handleDocumentDelete} disabled={deletingDocument} className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-sm font-medium text-danger-soft-fg disabled:opacity-60">{deletingDocument ? "Deleting…" : "Delete document"}</button>
+                <button type="button" onClick={() => setOpenDocument(null)} className={buttonSecondary}>Close</button>
+              </div>
+            </div>
+            <iframe title={openDocument.label} className="min-h-0 flex-1 bg-white" src={`/api/warehouse/pods/documents?path=${encodeURIComponent(openDocument.path)}`} />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -381,25 +423,21 @@ function DocumentCell({
   path,
   uploading,
   onUpload,
+  onView,
 }: {
   podId: string;
   kind: DocumentKind;
   path: string | null;
   uploading: boolean;
   onUpload: (podId: string, kind: DocumentKind, file: File) => void;
+  onView: (path: string) => void;
 }) {
   return (
     <td className="px-4 py-3 text-left">
       {path ? (
-        <a
-          className="text-accent underline"
-          href={`/api/warehouse/pods/documents?path=${encodeURIComponent(path)}`}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(event) => event.stopPropagation()}
-        >
+        <button type="button" className="text-accent underline" onClick={(event) => { event.stopPropagation(); onView(path); }}>
           View
-        </a>
+        </button>
       ) : (
         <label
           className="inline-flex cursor-pointer items-center rounded-md border border-edge px-2.5 py-1.5 text-xs font-medium text-accent hover:bg-surface-2"
