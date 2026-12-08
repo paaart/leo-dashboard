@@ -171,6 +171,11 @@ restricted to their assignments. Purchase rows include a trailing six-month aver
 
 Deletes a purchase and best-effort removes its private invoice object from Storage.
 
+### DELETE `/api/vendors/[id]` (admin)
+
+Deletes a vendor only when no inventory purchase references it. Vendors with purchase
+history return a conflict so that historical purchase records remain intact.
+
 ### POST/GET `/api/inventory/purchases/upload` (admin + branch)
 
 POST accepts a PDF or JPEG/PNG/WebP invoice up to 10 MB and returns a private Storage

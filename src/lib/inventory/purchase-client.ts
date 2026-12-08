@@ -23,6 +23,9 @@ export function saveVendor(input: Record<string, unknown>) {
     body: JSON.stringify(input),
   });
 }
+export function deleteVendor(id: string) {
+  return fetchJson<{ deleted: boolean }>(`/api/vendors/${id}`, { method: "DELETE" });
+}
 export function savePurchase(input: Record<string, unknown>) {
   return fetchJson<{ id: string }>("/api/inventory/purchases", {
     method: "POST",

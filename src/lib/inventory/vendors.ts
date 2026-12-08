@@ -171,3 +171,24 @@ export async function deletePurchase(id: string) {
   );
   return result.rows[0] ?? null;
 }
+
+export async function deleteVendor(id: string) {
+  const result = await db.query<{ id: string }>(
+    `delete from public.vendors v
+     where v.id = $1::uuid
+       and not exists (select 1 from public.inventory_purchases p where p.vendor_id = v.id)
+     returning v.id::text as id`,
+    [id],
+  );
+  if (result.rowCount === 0) {
+    const existing = await db.query<{ purchaseCount: number }>(
+      `select count(p.id)::int as "purchaseCount" from public.vendors v
+       left join public.inventory_purchases p on p.vendor_id = v.id
+       where v.id = $1::uuid group by v.id`,
+      [id],
+    );
+    if (existing.rowCount === 0) return { status: "not_found" as const };
+    return { status: "has_purchases" as const, purchaseCount: Number(existing.rows[0].purchaseCount) };
+  }
+  return { status: "deleted" as const };
+}

@@ -15,13 +15,28 @@ import {
   tableRow,
   tableWrapper,
 } from "@/components/shared/ui";
-import { loadPurchaseData, saveVendor } from "@/lib/inventory/purchase-client";
+import { deleteVendor, loadPurchaseData, saveVendor } from "@/lib/inventory/purchase-client";
 import type { InventoryVendor } from "@/lib/inventory/types";
 export default function VendorsPage() {
   const [vendors, setVendors] = useState<InventoryVendor[]>([]);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
   const [reload, setReload] = useState(0);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  async function handleDelete(v: InventoryVendor) {
+    if (!window.confirm(`Delete vendor “${v.name}”?`)) return;
+    setDeletingId(v.id);
+    setError("");
+    try {
+      await deleteVendor(v.id);
+      setSaved("Vendor deleted.");
+      setReload((x) => x + 1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to delete vendor");
+    } finally {
+      setDeletingId(null);
+    }
+  }
   useEffect(() => {
     loadPurchaseData()
       .then((d) => setVendors(d.vendors))
@@ -49,7 +64,7 @@ export default function VendorsPage() {
           <table className={tableBase}>
             <thead className={tableHead}>
               <tr>
-                {["Vendor", "Contact", "Purchases", "Spend"].map((h) => (
+                {["Vendor", "Contact", "Purchases", "Spend", "Actions"].map((h) => (
                   <th scope="col" className={tableHeadCell} key={h}>
                     {h}
                   </th>
@@ -73,11 +88,16 @@ export default function VendorsPage() {
                       minimumFractionDigits: 2,
                     })}
                   </td>
+                  <td className={tableCell}>
+                    <button type="button" onClick={() => void handleDelete(v)} disabled={deletingId === v.id} className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-1.5 text-xs font-medium text-danger-soft-fg disabled:opacity-60">
+                      {deletingId === v.id ? "Deleting…" : "Delete"}
+                    </button>
+                  </td>
                 </tr>
               ))}
               {!vendors.length ? (
                 <tr>
-                  <td colSpan={4} className={tableCell}>
+                  <td colSpan={5} className={tableCell}>
                     No vendors yet.
                   </td>
                 </tr>

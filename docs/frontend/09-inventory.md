@@ -42,7 +42,7 @@ sub). Adding a screen means adding an entry there plus a `renderContent()` branc
 | `overview` | `InventoryCounts` (overview) | admin + branch |
 | `update` | `InventoryCounts` (update) | admin + branch |
 | `purchases` | `InventoryPurchases` | admin + branch |
-| `vendors` | `VendorsPage` | admin |
+| `vendors` | `VendorsPage` | admin; vendor rows include an admin-only Delete action when no purchases reference the vendor |
 | `dispatches` | `InventoryMovement` (dispatches) | admin + branch |
 | `count-requests` | `InventoryMovement` (count requests) | admin + branch |
 | `reconciliation` | `InventoryMovement` (reconciliation) | admin + branch |
