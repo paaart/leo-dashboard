@@ -29,10 +29,10 @@ export async function POST(req: NextRequest) {
   const body = await readJsonBody(req);
   if (!body) return jsonError("Invalid JSON body");
   const name = cleanName(body.name);
-  const phone = cleanOptionalText(body.phone, 40);
-  const email = cleanOptionalText(body.email, 160);
-  const address = cleanOptionalText(body.address, 500);
-  const notes = cleanOptionalText(body.notes, 1000);
+  const phone = body.phone === undefined ? null : cleanOptionalText(body.phone, 40);
+  const email = body.email === undefined ? null : cleanOptionalText(body.email, 160);
+  const address = body.address === undefined ? null : cleanOptionalText(body.address, 500);
+  const notes = body.notes === undefined ? null : cleanOptionalText(body.notes, 1000);
   if (
     !name ||
     phone === undefined ||
