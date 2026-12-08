@@ -74,7 +74,7 @@ export async function getInventoryAnalytics(
       db.query<PurchaseRow>(
         `select p.material_id::text as "materialId",
           to_char(date_trunc('month', p.purchase_date), 'YYYY-MM') as month,
-          sum(p.quantity)::int as quantity,
+          sum(p.quantity)::numeric as quantity,
           sum(p.quantity * p.unit_price)::numeric as spend
          from public.inventory_purchases p
          where ($1::boolean or p.branch_id = any($2::uuid[]))
@@ -83,7 +83,7 @@ export async function getInventoryAnalytics(
         [allBranches, allBranches ? [] : branchIds, period.start, period.end],
       ),
       db.query<StockRow>(
-        `select material_id::text as "materialId", sum(quantity)::int as quantity
+        `select material_id::text as "materialId", sum(quantity)::numeric as quantity
          from (
            select distinct on (branch_id, material_id) branch_id, material_id, quantity
            from public.inventory_counts
@@ -93,7 +93,7 @@ export async function getInventoryAnalytics(
         [allBranches, allBranches ? [] : branchIds],
       ),
       db.query<UsageRow>(
-        `select material_id::text as "materialId", coalesce(sum(quantity), 0)::int as quantity
+        `select material_id::text as "materialId", coalesce(sum(quantity), 0)::numeric as quantity
          from public.inventory_purchases
          where ($1::boolean or branch_id = any($2::uuid[]))
            and purchase_date >= ((now() at time zone 'Asia/Kolkata')::date - 90)

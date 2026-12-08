@@ -123,8 +123,8 @@ function PurchaseForm({
       const q = Number(quantity);
       const unit = Number(unitPrice);
       const gst = Number(gstAmount || 0);
-      if (!Number.isInteger(q) || q <= 0)
-        throw new Error("Quantity must be a positive whole number.");
+      if (!Number.isFinite(q) || q <= 0 || Math.round(q * 1000) !== q * 1000)
+        throw new Error("Quantity must be positive with up to 3 decimal places.");
       if (!Number.isFinite(unit) || unit < 0)
         throw new Error("Enter a valid unit price.");
       if (!Number.isFinite(gst) || gst < 0)
@@ -217,8 +217,8 @@ function PurchaseForm({
             className={inputField}
             type="number"
             min="1"
-            step="1"
-            inputMode="numeric"
+            step="0.001"
+            inputMode="decimal"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
           />

@@ -82,6 +82,14 @@ export function parsePositiveInteger(value: unknown): number | undefined {
     : undefined;
 }
 
+export function parsePositiveDecimal(value: unknown, maxDecimalPlaces = 3): number | undefined {
+  if ((typeof value !== "number" && typeof value !== "string") || value === "") return undefined;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) return undefined;
+  const factor = 10 ** maxDecimalPlaces;
+  return Math.round(parsed * factor) === parsed * factor ? parsed : undefined;
+}
+
 export function parseMoney(value: unknown): number | undefined {
   if ((typeof value !== "number" && typeof value !== "string") || value === "")
     return undefined;

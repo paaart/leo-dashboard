@@ -160,7 +160,7 @@ vendor is deactivated.
 GET returns accessible branches, active materials, admin-visible vendors and up to 500
 recent purchases. Optional filters are `materialId`, `vendorId`, `from`, and `to`.
 POST accepts `{ branchId, materialId, vendorId, purchaseDate, quantity, unitPrice,
-gstAmount, invoicePath?, notes? }`. The UI sends quantity, unit price, and the
+gstAmount, invoicePath?, notes? }`. Quantity accepts up to three decimal places. The UI sends quantity, unit price, and the
 directly-entered GST amount. Total cost is calculated as `(quantity × unit price) + GST`.
 Purchase
 dates begin at 2026-09-01. Admins can use every active branch; branch staff are

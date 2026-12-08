@@ -86,7 +86,8 @@ opened through a short-lived signed URL.
 The purchase list compares each unit price with the trailing six-month average for that
 material. Prices at least 5% below the average show **Good deal**; prices at least 5%
 above show **Above average**. With no prior six-month data it shows **No history**.
-The list shows total cost including GST. The entry form accepts quantity, unit price,
+The list shows total cost including GST. The entry form accepts quantity (including
+up to three decimal places), unit price,
 and GST amount directly. Total cost is calculated as `(quantity × unit price) + GST`.
 Purchases do not
 automatically change shelf counts. Admins can delete a purchase; the invoice object is
