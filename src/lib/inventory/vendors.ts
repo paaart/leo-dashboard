@@ -4,6 +4,8 @@ import type { InventoryPurchase, InventoryVendor } from "./types";
 
 const vendorColumns = `v.id::text as "id", v.name, v.phone, v.email, v.address, v.notes,
   v.is_active as "isActive", v.created_at::text as "createdAt", v.updated_at::text as "updatedAt"`;
+const vendorReturningColumns = `id::text as "id", name, phone, email, address, notes,
+  is_active as "isActive", created_at::text as "createdAt", updated_at::text as "updatedAt"`;
 
 export async function listVendors(
   includeInactive = false,
@@ -32,7 +34,7 @@ export async function createVendor(input: {
 }) {
   const result = await db.query<InventoryVendor>(
     `insert into public.vendors (name, phone, email, address, notes)
-    values ($1,$2,$3,$4,$5) returning ${vendorColumns}`,
+    values ($1,$2,$3,$4,$5) returning ${vendorReturningColumns}`,
     [
       input.name,
       input.phone ?? null,
@@ -62,7 +64,7 @@ export async function updateVendor(
     email = case when $5::boolean then $6 else email end, address = case when $7::boolean then $8 else address end,
     notes = case when $9::boolean then $10 else notes end, is_active = coalesce($11,is_active),
     updated_at = now()
-    where id = $1::uuid returning ${vendorColumns}`,
+    where id = $1::uuid returning ${vendorReturningColumns}`,
     [
       id,
       input.name ?? null,
