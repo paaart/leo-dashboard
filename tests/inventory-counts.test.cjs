@@ -67,6 +67,7 @@ before(async () => {
     };
   };
   counts = loadTS("src/lib/inventory/counts.ts", {
+    "./types": loadTS("src/lib/inventory/types.ts"),
     "@/lib/db": {
       db: { query, connect: async () => ({ query, release() {} }) },
     },

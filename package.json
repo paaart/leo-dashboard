@@ -17,7 +17,7 @@
     "db:migrate": "supabase migration up",
     "db:push": "supabase db push",
     "db:diff": "supabase db diff --use-migra",
-    "test:inventory": "node --test tests/inventory-counts.test.cjs"
+    "test:inventory": "node --test tests/inventory-*.test.cjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.3.0",

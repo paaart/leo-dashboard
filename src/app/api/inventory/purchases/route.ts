@@ -9,9 +9,9 @@ import {
   jsonError,
   jsonOk,
   parseMoney,
-  parsePositiveDecimal,
   readJsonBody,
 } from "@/lib/inventory/http";
+import { parsePurchaseQuantity } from "@/lib/inventory/purchase-quantity";
 import { createPurchase, listPurchases } from "@/lib/inventory/vendors";
 import { validCountDate } from "@/lib/inventory/count-validation";
 import { listBranches, listMaterials } from "@/lib/inventory/setup";
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
   if (!auth.ok) return auth.response;
   const body = await readJsonBody(req);
   if (!body) return jsonError("Invalid JSON body");
-  const quantity = parsePositiveDecimal(body.quantity, 3);
+  const quantity = parsePurchaseQuantity(body.quantity);
   const unitPrice = parseMoney(body.unitPrice);
   const gstAmount = parseMoney(body.gstAmount ?? 0);
   const notes = cleanOptionalText(body.notes, 1000);

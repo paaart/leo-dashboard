@@ -21,6 +21,11 @@ import {
 } from "@/components/shared/ui";
 import { inventoryToday } from "@/lib/inventory/count-validation";
 import {
+  parsePurchaseQuantity,
+  PURCHASE_QUANTITY_MAX,
+  PURCHASE_QUANTITY_STEP,
+} from "@/lib/inventory/purchase-quantity";
+import {
   invoiceUrl,
   loadPurchaseData,
   deletePurchase,
@@ -120,10 +125,10 @@ function PurchaseForm({
     setBusy(true);
     setError("");
     try {
-      const q = Number(quantity);
+      const q = parsePurchaseQuantity(quantity);
       const unit = Number(unitPrice);
       const gst = Number(gstAmount || 0);
-      if (!Number.isFinite(q) || q <= 0 || Math.round(q * 1000) !== q * 1000)
+      if (q === undefined)
         throw new Error("Quantity must be positive with up to 3 decimal places.");
       if (!Number.isFinite(unit) || unit < 0)
         throw new Error("Enter a valid unit price.");
@@ -136,7 +141,7 @@ function PurchaseForm({
         materialId,
         vendorId,
         purchaseDate: date,
-        quantity: Number(quantity),
+        quantity: q,
         unitPrice: Number(unitPrice),
         gstAmount: gst,
         invoicePath,
@@ -216,8 +221,9 @@ function PurchaseForm({
           <input
             className={inputField}
             type="number"
-            min="1"
-            step="0.001"
+            min={PURCHASE_QUANTITY_STEP}
+            max={PURCHASE_QUANTITY_MAX}
+            step={PURCHASE_QUANTITY_STEP}
             inputMode="decimal"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
